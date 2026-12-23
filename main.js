@@ -1,8 +1,8 @@
 // Bir Milyar Tabak – oyun akışı ve arayüz
-import * as E from './eco.js?v=12e761bd';
-import { Scene, THREE, DISHES, FOCUS, clamp, lerp, sm, rnd } from './scene.js?v=12e761bd';
-import { Sound } from './sound.js?v=12e761bd';
-import * as K from './save.js?v=12e761bd';
+import * as E from './eco.js?v=86ef0829';
+import { Scene, THREE, DISHES, FOCUS, clamp, lerp, sm, rnd } from './scene.js?v=86ef0829';
+import { Sound } from './sound.js?v=86ef0829';
+import * as K from './save.js?v=86ef0829';
 const $ = id => document.getElementById(id), V3 = THREE.Vector3;
 let s = K.loadLocal(), warned = false; const save = force => { if (!K.saveLocal(s, force) && !warned) { warned = true; toast('Bu tarayıcı kayıt tutmuyor. Menüden kayıt kodunu al.', true); } };
 const S = new Scene(), snd = new Sound(); let T = 0, last = 0, tab = 'm', buyN = 1, combo = 0, comboT = 0, boost = 0, thumbs = {}, dirtyUI = true, uiT = 0, scrub = 0, scrubV = 0, paused = true;
@@ -51,9 +51,14 @@ $('list').addEventListener('click', e => { const b = e.target.closest('button');
 for (const b of document.querySelectorAll('nav [data-t]')) b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('nav [data-t]').forEach(x => x.setAttribute('aria-pressed', x == b)); dirtyUI = true; };
 $('bBuy').onclick = () => { buyN = { 1: 10, 10: 'Maks', Maks: 1 }[buyN]; $('bBuy').textContent = buyN == 'Maks' ? buyN : '×' + buyN; dirtyUI = true; };
 const I = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, IC = { hall: '<path d="M3 20V9l9-5 9 5v11M8 20v-6h8v6M3 20h18"/>', sink: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>', on: '<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 7q3.500 5 0 10"/>', off: '<path d="M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
-$('bView').innerHTML = I(IC.hall); $('bSnd').innerHTML = I(IC.on); $('bMenu').innerHTML = I(IC.menu);
+$('bView').innerHTML = I(IC.hall); $('bMenu').innerHTML = I(IC.menu);
 $('bView').onclick = () => { snd.init(); S.want = !S.want; S.cut = null; $('bView').innerHTML = I(S.want ? IC.sink : IC.hall); $('bView').setAttribute('aria-label', S.want ? 'Lavaboya dön' : 'Salona bak'); if (S.want) tip('Gezmek için sürükle'); else tip(''); setTimeout(() => S.want && tip(''), 2600); };
-$('bSnd').onclick = () => { snd.init(); snd.mute(snd.on); $('bSnd').innerHTML = I(snd.on ? IC.on : IC.off); };
+const SES = 'bir-milyar-tabak-ses', PC = matchMedia('(hover: hover) and (pointer: fine)').matches; let back = .7;
+function volume(v, keep) { snd.volume(v); if (v > 0) back = v; const p = Math.round(v * 100); $('vol').value = p; $('vol').style.setProperty('--p', p + '%'); $('volN').textContent = p + '%'; $('bMute').innerHTML = $('bSnd').innerHTML = I(v ? IC.on : IC.off); $('bMute').setAttribute('aria-label', v ? 'Sesi kapat' : 'Sesi aç'); if (keep) try { localStorage.setItem(SES, v); } catch (e) { } }
+{ let v = .7; try { const o = parseFloat(localStorage.getItem(SES)); if (o >= 0 && o <= 1) v = o; } catch (e) { } volume(v); }
+const mute = () => { snd.init(); volume(snd.v ? 0 : back, true); if (snd.v) snd.clean(2); }, volBox = o => { $('volBox').hidden = !o; $('bSnd').setAttribute('aria-expanded', o); };
+$('bSnd').onclick = () => { snd.init(); volBox($('volBox').hidden); }; $('bMute').onclick = mute; $('vol').oninput = () => { snd.init(); volume($('vol').value / 100, true); }; $('vol').onchange = () => { snd.clean(2); $('vol').blur(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#volBox,#bSnd')) volBox(false); }, true); addEventListener('keydown', e => { if (e.target.tagName == 'INPUT') return; if (e.key == 'm' || e.key == 'M') mute(); if (e.key == 'Escape') volBox(false); });
 function modal(t, b, btns) { $('mT').textContent = t; $('mB').innerHTML = b; $('mA').innerHTML = ''; for (const [l, f] of btns) { const e = document.createElement('button'); e.textContent = l; e.onclick = () => { $('modal').hidden = true; snd.init(); f && f(); }; $('mA').append(e); } $('modal').hidden = false; }
 const dur = t => { const h = t / 3600 | 0, m = t / 60 % 60 | 0; return (h ? h + ' saat ' : '') + m + ' dakika'; };
 K.persist();
@@ -98,7 +103,7 @@ let fa = 0, fn = 0, shown = 0; function step(dt) {
 function draw(dt) {
   const f = 1 - clamp(s.n / E.GOAL, 0, 1), r = E.rate(s), fill = r ? clamp(Math.log10(r + 1) / 5, .06, 1) : 0; S.mg.position.y = -11.2 * (1 - Math.cbrt(f)); S.mg.visible = f > 0; S.dn = 0; S.machines(T * (boost > 0 ? 1 : 1), dt, s.own, fill, boost > 0 ? 1.8 : 1); hand(dt); if (S.view < .9) counter(); const y = S.dyn; y.count = S.dn; y.instanceMatrix.needsUpdate = y.instanceColor.needsUpdate = y.a.needsUpdate = true; S.camera(dt, T); goldStep(dt); S.shm.uniforms.t.value = T; S.particles(dt, T, s.own); S.sponge.visible = S.hg.visible = S.view < .97; S.ren.render(S.sc, S.cam); snd.level(scrub > .2 ? 1 : 0, scrubV, fill * (S.want ? 1 : .5));
 }
-function ui(dt) { uiT -= dt; const L = Math.max(0, E.GOAL - Math.floor(s.n)); shown = L; $('left').textContent = E.full(L); if (uiT > 0 && !dirtyUI) return; uiT = .2; dirtyUI = false; $('leftL').textContent = L ? 'kirli tabak kaldı' : 'hepsi tertemiz'; $('money').textContent = '₺' + E.fmt(s.m); $('rate').textContent = E.fmt(E.rate(s) * golden()) + ' tabak/sn'; $('prog').firstChild.style.width = clamp(s.n / E.GOAL * 100, 0, 100) + '%'; shop(); if (!s.hand && !S.want) tip('Tabağı parmağınla ovala'); else if (s.hand && !s.own.cirak && s.m >= E.MACHINES[0].cost) tip('Paran yetti, bir çırak al'); else if (!S.want) tip(''); }
+function ui(dt) { uiT -= dt; const L = Math.max(0, E.GOAL - Math.floor(s.n)); shown = L; $('left').textContent = E.full(L); if (uiT > 0 && !dirtyUI) return; uiT = .2; dirtyUI = false; $('leftL').textContent = L ? 'kirli tabak kaldı' : 'hepsi tertemiz'; $('money').textContent = '₺' + E.fmt(s.m); $('rate').textContent = E.fmt(E.rate(s) * golden()) + ' tabak/sn'; $('prog').firstChild.style.width = clamp(s.n / E.GOAL * 100, 0, 100) + '%'; shop(); if (!s.hand && !S.want) tip(PC ? 'Fareye basılı tutup tabağı ovala' : 'Tabağı parmağınla ovala'); else if (s.hand && !s.own.cirak && s.m >= E.MACHINES[0].cost) tip('Paran yetti, bir çırak al'); else if (!S.want) tip(''); }
 let svT = 0, raised = 0, errs = 0; const safe = (f, a) => { try { f(a); } catch (e) { if (errs++ < 5) console.error(e); } }; // tek bir hata bütün oyunu durdurmasın
 function frame(now) { requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (paused) return; const dt = clamp(raw, 0, .05); real = clamp(raw, 0, .2); if (!document.hidden && raw > .05 && raw < 5) { const r = E.rate(s); if (r) gain(r * (raw - dt) * golden()); } safe(step, dt); safe(draw, dt); safe(ui, dt); svT += dt; if (svT > 5) { svT = 0; save(); }
   if (raw < .4) { fa += raw; if (++fn == 40) { const f = fa / 40; if (f > .036 && S.k > .55) { S.k = Math.max(.55, S.k - (f > .06 ? .2 : .1)); S.lod(); size(); } else if (f < .0175 && S.k < 1 && !raised) { raised = 1; S.k = Math.min(1, S.k + .1); S.lod(); size(); } fa = fn = 0; } } }

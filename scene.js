@@ -1,11 +1,11 @@
 // Sahne: Blender'dan gelen pişmiş depo, makineler, tabak dağı, lavabo
-import * as THREE from './three.min.js?v=12e761bd';
-import MODELS from './models.js?v=12e761bd';
-import FLOOR from './geo_floor.js?v=12e761bd';
-import STATION from './geo_station.js?v=12e761bd';
-import ROOM from './geo_room.js?v=12e761bd';
-import PANE from './geo_pane.js?v=12e761bd';
-import { MACHINES } from './eco.js?v=12e761bd';
+import * as THREE from './three.min.js?v=86ef0829';
+import MODELS from './models.js?v=86ef0829';
+import FLOOR from './geo_floor.js?v=86ef0829';
+import STATION from './geo_station.js?v=86ef0829';
+import ROOM from './geo_room.js?v=86ef0829';
+import PANE from './geo_pane.js?v=86ef0829';
+import { MACHINES } from './eco.js?v=86ef0829';
 const { Matrix4: M4, Vector3: V3, Color: C } = THREE, PI = Math.PI;
 export { THREE };
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -46,7 +46,7 @@ const TR = (x, y, z) => new M4().makeTranslation(x, y, z), RX = a => new M4().ma
 export class Scene {
   async init(canvas) {
     const r = this.ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: true, preserveDrawingBuffer: false }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95; this.sc = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(46, 1, .1, 120); this.sc.background = new C(0x8a6a4c);
-    const [fl, st, rm, ev] = await Promise.all(['floor.jpg?v=12e761bd', 'station.jpg?v=12e761bd', 'room.jpg?v=12e761bd', 'env.png?v=12e761bd'].map(img));
+    const [fl, st, rm, ev] = await Promise.all(['floor.jpg?v=86ef0829', 'station.jpg?v=86ef0829', 'room.jpg?v=86ef0829', 'env.png?v=86ef0829'].map(img));
     // HDR çevre: 8 bit küp kök kodlu
     const W = ev.width, H = ev.height, px = cv(W, H, x => x.drawImage(ev, 0, 0)).getContext('2d').getImageData(0, 0, W, H).data, f = new Float32Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = ((H - 1 - y) * W + (x + W / 4) % W) * 4, d = (y * W + x) * 4; for (let k = 0; k < 3; k++) f[d + k] = (px[s + k] / 255) ** 3 * 16; f[d + 3] = 1; }
     const et = new THREE.DataTexture(f, W, H, THREE.RGBAFormat, THREE.FloatType); et.mapping = THREE.EquirectangularReflectionMapping; et.magFilter = et.minFilter = THREE.LinearFilter; et.colorSpace = THREE.LinearSRGBColorSpace; et.needsUpdate = true; const pm = new THREE.PMREMGenerator(r); this.sc.environment = pm.fromEquirectangular(et).texture; pm.dispose(); et.dispose(); this.sc.environmentIntensity = 1.05;
