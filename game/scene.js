@@ -31,7 +31,7 @@ const VEN = [
   { sun: [0xffcf96, 1.5], env: 1.05, rim: [.03, .1, .42], shaft: [1, .72, .42], dust: [1, .85, .6], bg: 0x8a6a4c, dish: [0, 1, 3, 7], pane: [4.2, 3.7, 2.9] },
   { sun: [0xfff0d8, 1.7], env: 1, rim: [.02, .3, .36], shaft: [.5, .52, .5], dust: [1, 1, .95], bg: 0xbfe0ee, dish: [0, 2, 3, 5] },
   { sun: [0xffe0b8, 1.9], env: 2.5, wb: [.86, 1.06, 1.42], gain: 1.3, rim: [.03, .1, .36], shaft: [.6, .36, .2], dust: [1, .75, .4], bg: 0x3a2418, dish: [0, 1, 2, 3], pane: [2.3, 2.3, 2.3], tint: true },
-  { sun: [0xffffff, 1.3], env: 1.1, rim: [.05, .28, .6], shaft: [.22, .34, .5], dust: [.6, .9, 1], bg: 0x05070f, dish: [0, 1, 2, 3] }];
+  { sun: [0xfff2e0, 1.5], env: 1.1, wb: [1.16, 1, .86], rim: [.05, .28, .6], shaft: [.22, .34, .5], dust: [.6, .9, 1], bg: 0x05070f, dish: [0, 1, 2, 3] }];
 const TAG = document.documentElement.dataset.v ? '?v=' + document.documentElement.dataset.v : '';
 function dirt(x, S, pal, R = Math.random) {
   x.clearRect(0, 0, S, S); const blob = (cx, cy, r, c, a) => { x.fillStyle = c; x.globalAlpha = a; x.beginPath(); const n = 18, o = R() * 9; for (let i = 0; i <= n; i++) { const t = i / n * 2 * PI, q = r * (.78 + .22 * Math.sin(t * 3 + o) + .14 * Math.sin(t * 5 + o * 2)); x.lineTo(cx + Math.cos(t) * q, cy + Math.sin(t) * q); } x.fill(); };
