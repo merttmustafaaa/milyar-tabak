@@ -1,11 +1,11 @@
 // Sahne: Blender'dan gelen pişmiş depo, makineler, tabak dağı, lavabo
-import * as THREE from './three.min.js';
-import MODELS from './models.js';
-import FLOOR from './geo_floor.js';
-import STATION from './geo_station.js';
-import ROOM from './geo_room.js';
-import PANE from './geo_pane.js';
-import { MACHINES } from './eco.js';
+import * as THREE from './three.min.js?v=12e761bd';
+import MODELS from './models.js?v=12e761bd';
+import FLOOR from './geo_floor.js?v=12e761bd';
+import STATION from './geo_station.js?v=12e761bd';
+import ROOM from './geo_room.js?v=12e761bd';
+import PANE from './geo_pane.js?v=12e761bd';
+import { MACHINES } from './eco.js?v=12e761bd';
 const { Matrix4: M4, Vector3: V3, Color: C } = THREE, PI = Math.PI;
 export { THREE };
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -46,7 +46,7 @@ const TR = (x, y, z) => new M4().makeTranslation(x, y, z), RX = a => new M4().ma
 export class Scene {
   async init(canvas) {
     const r = this.ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: true, preserveDrawingBuffer: false }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95; this.sc = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(46, 1, .1, 120); this.sc.background = new C(0x8a6a4c);
-    const [fl, st, rm, ev] = await Promise.all(['floor.jpg', 'station.jpg', 'room.jpg', 'env.png'].map(img));
+    const [fl, st, rm, ev] = await Promise.all(['floor.jpg?v=12e761bd', 'station.jpg?v=12e761bd', 'room.jpg?v=12e761bd', 'env.png?v=12e761bd'].map(img));
     // HDR çevre: 8 bit küp kök kodlu
     const W = ev.width, H = ev.height, px = cv(W, H, x => x.drawImage(ev, 0, 0)).getContext('2d').getImageData(0, 0, W, H).data, f = new Float32Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = ((H - 1 - y) * W + (x + W / 4) % W) * 4, d = (y * W + x) * 4; for (let k = 0; k < 3; k++) f[d + k] = (px[s + k] / 255) ** 3 * 16; f[d + 3] = 1; }
     const et = new THREE.DataTexture(f, W, H, THREE.RGBAFormat, THREE.FloatType); et.mapping = THREE.EquirectangularReflectionMapping; et.magFilter = et.minFilter = THREE.LinearFilter; et.colorSpace = THREE.LinearSRGBColorSpace; et.needsUpdate = true; const pm = new THREE.PMREMGenerator(r); this.sc.environment = pm.fromEquirectangular(et).texture; pm.dispose(); et.dispose(); this.sc.environmentIntensity = 1.05;
@@ -129,6 +129,7 @@ export class Scene {
     const st = (x, y, z, s) => this.spawn({ x: x + rnd(-.1, .1), y, z, k: 0, size: s, gr: s * 1.1, life: rnd(1.6, 2.8), col: [1, .95, .88], al: .16, vx: rnd(-.15, .15), vy: rnd(.7, 1.2), vz: 0 }); if (Math.random() < dt * 7) { const n = Math.min(4, own.tunnel || 0); if (n) { const [x, z] = SLOT.tunnel(Math.random() * n | 0); st(x + pick([-1.5, 1.5]), 3.2, z - .3, .9); } const p = Math.min(2, own.plant || 0); if (p) { const [x, z] = SLOT.plant(Math.random() * p | 0); st(x + pick([-1.2, 1.2]), 7.3, z - 1.6, 1.8); } const c = Math.min(6, own.cirak || 0); if (c && Math.random() < .5) { const [x, z] = SLOT.cirak(Math.random() * c | 0); this.bubble(new V3(x + rnd(-.4, .4), 1.25, z + .9)); } } if (this.view < .5 && Math.random() < dt * 1.6) st(rnd(-.8, .8), 1.5, rnd(-.3, .4), .5);
     const { position: P, c: K, s: S } = this.pa; let n = 0; for (let i = this.pp.length - 1; i >= 0; i--) { const p = this.pp[i]; p.age += dt; if (p.age > p.life) { this.pp.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.size += p.gr * dt; if (p.k == 2) { p.x += Math.sin(t * .3 + i) * dt * .12; p.y += Math.cos(t * .24 + i * 2) * dt * .08; } } for (const p of this.pp) { const f = p.k == 2 ? .6 + .4 * Math.sin(t + p.x * 9) : p.k == 1 ? Math.sin(p.age / p.life * PI) : Math.min(1, p.age * 5) * (1 - p.age / p.life) ** .8; P.set([p.x, p.y, p.z], n * 3); K.set([...p.col, p.al * f], n * 4); S.set([p.size, p.k], n * 2); n++; } const g = this.pt.geometry; g.setDrawRange(0, n); for (const k in g.attributes) g.attributes[k].needsUpdate = true;
   }
+  lod() { this.mount.count = this.k < .7 ? 1300 : this.k < .9 ? 1900 : 2600; } // yavaş telefonda dağ biraz seyrelir
   // --- kamera ---
   size(pw, ph) { const w = innerWidth, h = innerHeight; this.ren.setPixelRatio(this.q * this.k); this.ren.setSize(w, h, false); this.cam.aspect = w / h; this.pw = pw; this.ph = ph; this.w = w; this.h = h; this.cam.setViewOffset(w, h, pw / 2, ph / 2, w, h); this.pmat.uniforms.h.value = h * this.q * this.k * 1.1; this.port = ph > 0; }
   camera(dt, t) {
