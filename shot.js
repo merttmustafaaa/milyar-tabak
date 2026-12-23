@@ -5,5 +5,5 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
   const [, , w = 844, h = 390, file] = process.argv; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: +w, height: +h }, ignoreHTTPSErrors: true }); p.on('console', m => { if (m.type() == 'error' || m.type() == 'warning') console.log(m.type(), m.text().slice(0, 600)); }); p.on('pageerror', e => console.log('PAGEERR', e.stack.slice(0, 600)));
   await p.goto('http://localhost:' + srv.address().port); const t = Date.now(); await p.waitForFunction(() => window.BT && BT.S.ready, null, { timeout: 90000 }).catch(e => console.log('TIMEOUT')); console.log('yükleme', Date.now() - t);
-  await require(path.resolve(file))(p, n => p.screenshot({ path: '/tmp/claude-0/s/642977501067/scratchpad/' + n + '.png' })).catch(e => console.log('ERR', e.message.slice(0, 500))); await b.close(); srv.close();
+  await require(path.resolve(file))(p, n => p.screenshot({ path: 'shots/' + n + '.png' })).catch(e => console.log('ERR', e.message.slice(0, 500))); await b.close(); srv.close();
 })();
