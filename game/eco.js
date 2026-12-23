@@ -28,17 +28,37 @@ export const UPGRADES = [
   { id: 's2', name: 'Güneş paneli', one: 'Bütün makineler ×1,5', cost: 1.2e8, k: 'all', v: 1.5 },
   ...MACHINES.flatMap(m => TIER.map(([n, req, c], i) => ({ id: m.id + i, name: `${m.name}: ${n.toLocaleLowerCase('tr')}`, one: `${m.name} üretimi ×2`, cost: m.cost * c, k: 'm:' + m.id, v: 2, req: [m.id, req] }))),
 ];
-export const FACTS = [[10, 'İlk on tabak tamam. Kaldı 999.999.990.'], [100, 'Üst üste dizsen 2 metre: bir basketçi boyu.'], [1250, 'Yıkadıkların İzmir Saat Kulesi kadar yükseldi.'], [9300, 'Kule artık Kadifekale’nin tepesinde.'], [41400, 'Burj Halife’yi geçtin.'], [257000, 'Ağrı Dağı’nın zirvesindesin.'], [442500, 'Everest de geride kaldı.'], [5e6, 'Uzay sınırına ulaştın, 100 kilometre.'], [204e5, 'Uluslararası Uzay İstasyonu’na el salla.'], [1e8, 'Yüzde on bitti! Dağ gözle görülür küçülüyor.'], [5e8, 'Yarısı bitti! Kim derdi ki…'], [6371e5, 'Kule Dünya’nın çapı kadar oldu.'], [9e8, 'Son yüz milyon. Kolları sıva!']];
-export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0, era: 0 });
+const FACTS = [
+  [[10, 'İlk on tabak tamam. Kaldı 999.999.990.'], [100, 'Üst üste dizsen 2 metre: bir basketçi boyu.'], [1250, 'Yıkadıkların İzmir Saat Kulesi kadar yükseldi.'], [9300, 'Kule artık Kadifekale’nin tepesinde.'], [41400, 'Burj Halife’yi geçtin.'], [257000, 'Ağrı Dağı’nın zirvesindesin.'], [442500, 'Everest de geride kaldı.'], [5e6, 'Uzay sınırına ulaştın, 100 kilometre.'], [204e5, 'Uluslararası Uzay İstasyonu’na el salla.'], [1e8, 'Yüzde on bitti! Dağ gözle görülür küçülüyor.'], [5e8, 'Yarısı bitti! Kim derdi ki…'], [6371e5, 'Kule Dünya’nın çapı kadar oldu.'], [9e8, 'Son yüz milyon. Kolları sıva!']],
+  [[10, 'Boğaz’da ilk on tabak. Martılar şimdiden izliyor.'], [3200, 'Üst üste dizsen Galata Kulesi’ni geçti.'], [6300, 'Yan yana dizsen köprüden karşıya geçersin.'], [125000, 'Boğaz’ı baştan sona tabakla döşedin.'], [135e4, 'Yan yana dizsen İstanbul’dan İzmir’e vardın.'], [335e5, 'Türkiye’nin bütün kıyılarını tabakla döşedin.'], [161e6, 'Tabaklar Dünya’nın çevresini dolandı.'], [5e8, 'Yarısı bitti! Dünya’yı üç kez turladın.'], [9e8, 'Son yüz milyon. Vapur düdük çalıyor!']],
+  [[10, 'Aşçıbaşı ilk on tabağı ışığa tutup baktı: olmuş.'], [4000, 'Sarayın bir günlük bulaşığı tamam: 4.000 kişilik.'], [28000, 'Bir haftalık saray bulaşığı bitti.'], [146e4, 'Sarayın bir yıllık bulaşığı bitti.'], [146e5, 'On yıllık bulaşık bitti, padişah hâlâ tatlıda.'], [146e6, 'Yüz yıllık saray bulaşığı bitti.'], [5e8, 'Yarısı bitti! Kazanlar bile parlıyor.'], [9e8, 'Son yüz milyon. Mehter hazırlanıyor!']],
+  [[10, 'Yerçekimsiz ilk on tabak. Köpük yukarı kaçıyor.'], [165e4, 'Yan yana dizsen istasyondan Dünya’ya iner.'], [437e5, 'Tabaklar Ay’ın çevresini dolandı.'], [161e6, 'Dünya’nın çevresini de dolandı.'], [5e8, 'Yarısı bitti! Ay yolunun üçte birindesin.'], [9e8, 'Son yüz milyon. Uzaylılar bile sıraya girdi!']],
+];
+export const facts = s => FACTS[s.loc];
+// Mekânlar: dağ bitince taşınılır. Makineler kalır, ustalık ve koleksiyon seninle gelir.
+export const PLACES = [
+  { name: 'Eski depo', to: 'Depoya', gift: 'Her şeyin başladığı yer', end: 'Dağ dümdüz oldu. Üst üste dizsen 20.000 kilometre: Dünya çevresinin yarısı.' },
+  { name: 'Boğaz lokantası', to: 'Boğaz’a', gift: 'Altın tabak %50 daha sık gelir', end: 'Boğaz’da kirli tabak kalmadı. Martılar kırıntı bulamıyor.' },
+  { name: 'Saray mutfağı', to: 'Saraya', gift: 'Tabak başına kazanç %25 fazla', end: 'Saray mutfağı pırıl pırıl. Aşçıbaşı sana kendi önlüğünü verdi.' },
+  { name: 'Uzay istasyonu', to: 'Uzaya', gift: 'Makineler %25 daha hızlı', end: 'Galaksinin en temiz istasyonu burası. Buradan öteye bulaşık yok.' },
+];
+export const unlocked = s => Math.min(PLACES.length - 1, s.star + (s.done ? 1 : 0));
+export const costK = s => s.star < 4 ? [1, 3, 8, 20][s.star] : 20 * 2.2 ** (s.star - 3); // her taşınmada makineler pahalanır, ustalık bunu dengeler
+export const found = s => s.pl.reduce((a, n) => a + (n > 0), 0);
+export const setDone = (s, v) => s.pl.slice(v * 6, v * 6 + 6).every(n => n > 0);
+export const colMul = s => (1 + .03 * found(s)) * 1.25 ** [0, 1, 2, 3].filter(v => setDone(s, v)).length;
+export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0, era: 0, loc: 0, star: 0, pl: Array(24).fill(0), cs: 0 });
 export const mul = (s, k) => UPGRADES.reduce((a, u) => u.k == k && s.up[u.id] ? a * u.v : a, 1);
 export const pct = s => UPGRADES.reduce((a, u) => u.k == 'pct' && s.up[u.id] ? a + u.v : a, 0);
 export const stepMul = n => 2 ** STEPS.filter(x => n >= x).length;
-export const mRate = (s, m) => { const n = s.own[m.id] || 0; return n ? n * m.base * stepMul(n) * mul(s, 'm:' + m.id) * mul(s, 'all') : 0; };
+export const mRate = (s, m) => { const n = s.own[m.id] || 0; return n ? n * m.base * stepMul(n) * mul(s, 'm:' + m.id) * mul(s, 'all') * (1 + s.star) * (s.loc == 3 ? 1.25 : 1) : 0; };
 export const rate = s => MACHINES.reduce((a, m) => a + mRate(s, m), 0);
-export const value = s => mul(s, 'val');
-export const handPlates = s => mul(s, 'hand') + pct(s) * rate(s);
-export const cost = (s, m, k = 1) => { const n = s.own[m.id] || 0; return m.cost * GROW ** n * (GROW ** k - 1) / (GROW - 1); };
-export const maxBuy = (s, m) => Math.max(0, Math.floor(Math.log(s.m * (GROW - 1) / (m.cost * GROW ** (s.own[m.id] || 0)) + 1) / Math.log(GROW) + 1e-9));
+export const value = s => mul(s, 'val') * colMul(s) * (s.loc == 2 ? 1.25 : 1);
+export const goldK = s => mul(s, 'gold') * (s.loc == 1 ? 1.5 : 1);
+export const upCost = (s, u) => u.cost * costK(s);
+export const handPlates = s => mul(s, 'hand') * (1 + s.star) + pct(s) * rate(s);
+export const cost = (s, m, k = 1) => { const n = s.own[m.id] || 0; return costK(s) * m.cost * GROW ** n * (GROW ** k - 1) / (GROW - 1); };
+export const maxBuy = (s, m) => Math.max(0, Math.floor(Math.log(s.m * (GROW - 1) / (costK(s) * m.cost * GROW ** (s.own[m.id] || 0)) + 1) / Math.log(GROW) + 1e-9));
 export const upOpen = (s, u) => !s.up[u.id] && (!u.req || (s.own[u.req[0]] || 0) >= u.req[1]);
 const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }), nd = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const full = n => nf.format(Math.floor(n));

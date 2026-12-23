@@ -1,6 +1,7 @@
 # Depo + lavabo: ışığı dokuya pişirir -> game/hall.js, *.jpg, env.png.  Önizleme: hall.py prev dosya.png
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
+OUT = os.path.join(OUT, 'v0')
 PREV = len(sys.argv) > 1 and sys.argv[1] == 'prev'; Q = float(os.environ.get('Q', 1))
 S = reset(48 if PREV else int(160 * Q)); nt = S.world.node_tree; nt.nodes['Background'].inputs[0].default_value = (.95, .82, .68, 1); nt.nodes['Background'].inputs[1].default_value = .35
 HW, Y0, Y1, WH = 13, -7, 62, 9.5
