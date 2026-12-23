@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id), V3 = THREE.Vector3;
 let s = K.loadLocal(), warned = false; const save = force => { if (!K.saveLocal(s, force) && !warned) { warned = true; toast('Bu tarayıcı kayıt tutmuyor. Menüden kayıt kodunu al.', true); } };
 const S = new Scene(), snd = new Sound(); let T = 0, last = 0, tab = 'm', buyN = 1, combo = 0, comboT = 0, boost = 0, thumbs = {}, dirtyUI = true, uiT = 0, scrub = 0, scrubV = 0, down = null, moved = 0, paused = true;
 const land = () => innerWidth > innerHeight && innerWidth >= 640;
-function size() { const w = innerWidth, h = innerHeight; if (land()) { const pw = Math.round(clamp(w * .36, 290, 380)); document.documentElement.style.setProperty('--pw', pw + 'px'); S.size(pw, 0); } else S.size(0, Math.round(h * .42)); }
+function size() { if (!S.pmat || !S.HOME) return; const w = innerWidth, h = innerHeight; if (land()) { const pw = Math.round(clamp(w * .36, 290, 380)); document.documentElement.style.setProperty('--pw', pw + 'px'); S.size(pw, 0); } else S.size(0, Math.round(h * .42)); }
 
 // ---- kazanç ----
 const golden = () => boost > 0 ? 7 : 1;
