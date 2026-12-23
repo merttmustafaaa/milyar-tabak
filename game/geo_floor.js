@@ -1,0 +1,2 @@
+// Blender ile üretildi: blender/hall.py
+export default {"p":{"n":8,"lo":[-13.1,-0.1,-62.0],"sc":[26.2,0.1,69.0],"p":"AAAAAAAAAAAAAP//AAD//wAAAAD///////8AAAAA//8AAP///////wAA////////","no":"t7e3t7dJt0m3t0lJSbe3SbdJSUm3SUlJ","c":"////////////////////////////////","i":"AQADAAIAAQACAAAAAAACAAYAAAAGAAQABAAGAAcABAAHAAUABQAHAAMABQADAAEAAAAEAAUAAAAFAAEABgACAAMABgADAAcA","w":false,"uv":"AAD//wAAAAAAAP//AAAAAP///////wAA////////AAA="}};
