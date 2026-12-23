@@ -14,11 +14,11 @@ let n = 0; export function saveLocal(s, force) { s.at = Date.now(); try { const 
 export const persist = () => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } };
 
 // ---- bulut (Firebase). cloud-config.js boşsa hiç yüklenmez ----
-export const cloud = { on: !!FIREBASE, user: null, state: '', last: 0 }; let F, auth, db;
+export const cloud = { on: !!FIREBASE, user: null, state: '', last: 0, err: '' }; let F, auth, db;
 export async function startCloud(onUser) { if (!cloud.on) return; F = await import('./firebase.min.js'); const { emu, ...cfg } = FIREBASE, app = F.initializeApp(cfg); auth = F.getAuth(app); db = F.getFirestore(app); if (emu) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); cloud.test = t => F.signInWithCredential(auth, F.GoogleAuthProvider.credential(t)); } F.onAuthStateChanged(auth, u => { cloud.user = u; onUser(u); }); }
 export const login = () => F.signInWithPopup(auth, new F.GoogleAuthProvider()); // tıklama içinden, beklemeden çağrılmalı
 export const logout = () => F.signOut(auth);
 const ref = () => F.doc(db, 'saves', cloud.user.uid);
 // Buluttaki ileriyse onu döndürür, değilse eldekini yazar. Tek işlemde olduğu için iki cihaz birbirini ezmez.
-export async function sync(s) { if (!cloud.user) return null; const r = ref(), mine = { ...s }; cloud.state = 'busy'; try { const got = await F.runTransaction(db, async t => { const q = await t.get(r); if (q.exists()) { const o = decode(q.data().d); if (o && ahead(o, mine)) return o; } t.set(r, { d: encode(mine), at: F.serverTimestamp() }); return null; }); cloud.state = 'ok'; cloud.last = Date.now(); return got; } catch (e) { cloud.state = 'err'; console.warn('bulut kaydı', e.code || e.message); return null; } }
+export async function sync(s) { if (!cloud.user) return null; const r = ref(), mine = { ...s }; cloud.state = 'busy'; try { const got = await F.runTransaction(db, async t => { const q = await t.get(r); if (q.exists()) { const o = decode(q.data().d); if (o && ahead(o, mine)) return o; } t.set(r, { d: encode(mine), at: F.serverTimestamp() }); return null; }); cloud.state = 'ok'; cloud.err = ''; cloud.last = Date.now(); return got; } catch (e) { cloud.state = 'err'; cloud.err = String(e.code || e.message || '').replace('firestore/', '').slice(0, 60); console.warn('bulut kaydı', e.code || e.message); return null; } }
 export const wipe = () => F.deleteDoc(ref());
