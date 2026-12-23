@@ -1,0 +1,11 @@
+// Sentezlenmiş sesler
+export class Sound {
+  constructor() { this.on = true; }
+  init() { if (this.c) { this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C(), g = this.o = c.createGain(); g.gain.value = this.on ? .7 : 0; const k = c.createDynamicsCompressor(); g.connect(k); k.connect(c.destination); const b = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const loop = (type, f, q) => { const s = c.createBufferSource(), n = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; s.loop = true; n.type = type; n.frequency.value = f; n.Q.value = q; v.gain.value = 0; s.connect(n).connect(v).connect(g); s.start(); return { n, v }; }; this.scr = loop('bandpass', 2400, 1.4); this.wat = loop('bandpass', 1100, .5); this.hum = loop('lowpass', 170, .8); }
+  mute(v) { this.on = !v; if (this.c) this.o.gain.value = v ? 0 : .7; }
+  level(scrub, speed, fac) { if (!this.c) return; const t = this.c.currentTime; this.scr.v.gain.setTargetAtTime(scrub * .22, t, .03); this.scr.n.frequency.setTargetAtTime(1700 + speed * 1900, t, .04); this.wat.v.gain.setTargetAtTime(scrub ? .07 : .012, t, .12); this.hum.v.gain.setTargetAtTime(fac * .3, t, .4); }
+  tone(f, d, v = .12, type = 'sine', at = 0, f2) { if (!this.c) return; const c = this.c, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.o); o.start(t); o.stop(t + d + .02); }
+  clean(k) { const f = 1568 * 2 ** ([0, 2, 4, 7, 9][k % 5] / 12); this.tone(f, .7, .14); this.tone(f * 2.76, .35, .05); this.tone(f * 5.4, .16, .025); }
+  buy() { this.tone(660, .1, .12, 'triangle'); this.tone(990, .18, .12, 'triangle', .07); } no() { this.tone(180, .12, .1, 'triangle'); } big() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .4, .1, 'triangle', i * .09)); } gold() { [1319, 1568, 2093, 2637].forEach((f, i) => this.tone(f, .5, .08, 'sine', i * .06)); } pop() { this.tone(500, .07, .05, 'sine', 0, 900); }
+}
