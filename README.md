@@ -9,8 +9,7 @@ Tarayıcıda oynanan 3D bulaşık yıkama ve otomasyon oyunu. Tabağı ovala, pa
 - `sim.mjs` ekonomi denge testi, `shot.js` Playwright ekran testi.
 
 ## Yayın
-Site `gh-pages` dalından yayınlanır; o dal `game/` klasörünün kopyasıdır:
-`git push origin $(git subtree split --prefix game):gh-pages`
+Commit sonrası `./deploy.sh`: `game/` klasörünü sürüm damgasıyla `gh-pages` dalına yollar.
 
 ## Kayıt
 - Oyun cihazda kendiliğinden kaydolur, menüdeki Kayıtlar ekranından kodla başka cihaza taşınır.
