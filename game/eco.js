@@ -29,7 +29,7 @@ export const UPGRADES = [
   ...MACHINES.flatMap(m => TIER.map(([n, req, c], i) => ({ id: m.id + i, name: `${m.name}: ${n.toLocaleLowerCase('tr')}`, one: `${m.name} üretimi ×2`, cost: m.cost * c, k: 'm:' + m.id, v: 2, req: [m.id, req] }))),
 ];
 export const FACTS = [[10, 'İlk on tabak tamam. Kaldı 999.999.990.'], [100, 'Üst üste dizsen 2 metre: bir basketçi boyu.'], [1250, 'Yıkadıkların İzmir Saat Kulesi kadar yükseldi.'], [9300, 'Kule artık Kadifekale’nin tepesinde.'], [41400, 'Burj Halife’yi geçtin.'], [257000, 'Ağrı Dağı’nın zirvesindesin.'], [442500, 'Everest de geride kaldı.'], [5e6, 'Uzay sınırına ulaştın, 100 kilometre.'], [204e5, 'Uluslararası Uzay İstasyonu’na el salla.'], [1e8, 'Yüzde on bitti! Dağ gözle görülür küçülüyor.'], [5e8, 'Yarısı bitti! Kim derdi ki…'], [6371e5, 'Kule Dünya’nın çapı kadar oldu.'], [9e8, 'Son yüz milyon. Kolları sıva!']];
-export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0 });
+export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0, era: 0 });
 export const mul = (s, k) => UPGRADES.reduce((a, u) => u.k == k && s.up[u.id] ? a * u.v : a, 1);
 export const pct = s => UPGRADES.reduce((a, u) => u.k == 'pct' && s.up[u.id] ? a + u.v : a, 0);
 export const stepMul = n => 2 ** STEPS.filter(x => n >= x).length;
