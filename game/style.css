@@ -37,3 +37,5 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 @media(max-height:440px) and (orientation:landscape){#wal{margin-top:5px}#leftL{display:none}#shop nav{padding:7px 10px 5px}}
 @media(prefers-reduced-motion:reduce){#toast div,.pl,#found,#found img{animation:none}}
 @media(hover:hover) and (pointer:fine){#side button:hover,#shop nav button:hover,.btns button:hover{filter:brightness(1.07)}.r button:not(.no):hover{filter:brightness(1.06)}#c{cursor:grab}#c:active{cursor:grabbing}#list{scrollbar-width:thin}}
+/* yılbaşı: panelin üstünde kar */
+.yil #shop::before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:16px;pointer-events:none;background:radial-gradient(ellipse 21px 9px at 21px 9px,#fff 97%,transparent) 0 0/42px 16px round,radial-gradient(ellipse 14px 7px at 14px 7px,#eef5fc 97%,transparent) 17px 3px/59px 16px round;filter:drop-shadow(0 2px 1px rgba(30,60,110,.18))}

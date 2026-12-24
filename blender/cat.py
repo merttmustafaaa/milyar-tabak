@@ -14,6 +14,18 @@ hh = (0, hy + .02, hz + .17); X, Y, Z = hh; NAVY, WH, RED, GOLD = mat(0x17407f, 
 node('hat1', [cyl(X, Y, Z, .15, .07, NAVY, .01, 26), lathe(X, Y, Z + .06, [(0, 0), (.15, 0), (.2, .055), (.195, .085), (.12, .11), (0, .11)], WH, 28), box(X, Y - .15, Z - .005, .19, .11, .018, K, .008, (.25, 0, 0)), ball(X, Y - .152, Z + .062, .03, .016, .034, GOLD, 12, 8)], (0, -.3, .58))
 node('hat2', [lathe(X, Y, Z - .01, [(0, 0), (.15, 0), (.19, .05), (.19, .1), (.145, .15), (0, .15)], WH, 28), lathe(X, Y, Z + .12, [(0, 0), (.115, 0), (.1, .1), (.05, .16), (0, .17)], RED, 24), ball(X, Y - .178, Z + .085, .036, .02, .036, mat(0x1d9a6a, 'p', .15), 14, 8), tube([(X, Y - .17, Z + .1), (X, Y - .16, Z + .22), (X + .02, Y - .13, Z + .3)], .012, GOLD, 5)] + [tube([(X + .186 * math.cos(a), Y + .186 * math.sin(a), Z + .02), (X + .186 * math.cos(a + .35), Y + .186 * math.sin(a + .35), Z + .12)], .009, GOLD, 4, False) for a in [k * math.pi / 5 for k in range(10)]], (0, -.3, .58))
 node('hat3', [ball(0, hy, hz + .02, .37, .36, .36, mat(0xbfe6f2, 'g'), 30, 20), lathe(0, hy + .06, hz - .29, [(.2, 0), (.27, 0), (.28, .05), (.24, .08), (.2, .06)], WH, 28), cyl(.27, hy + .1, hz + .22, .012, .2, GOLD, 0, 8), ball(.27, hy + .1, hz + .44, .035, .035, .035, RED, 12, 8)], (0, -.3, .58))
+# yılbaşı şapkası: ucu yana düşer
+cone_ = [(0, 0), (.02, .1), (.07, .19), (.145, .235), (.215, .21), (.25, .15)]; rr = [.172, .15, .115, .08, .052, .03]
+def limp(m, seg=22):
+    vs, fs, n = [], [], len(cone_)
+    for i, (dx, dz) in enumerate(cone_):
+        q = cone_[min(i + 1, n - 1)]; w = cone_[max(i - 1, 0)]; tx, tz = q[0] - w[0], q[1] - w[1]; L = math.hypot(tx, tz); tx /= L; tz /= L
+        for k in range(seg): a = k / seg * 2 * math.pi; u, v = math.cos(a) * rr[i], math.sin(a) * rr[i]; vs.append((X + dx + u * tz, Y + v, Z + .03 + dz - u * tx))
+        if i: fs += [((i - 1) * seg + k, (i - 1) * seg + (k + 1) % seg, i * seg + (k + 1) % seg, i * seg + k) for k in range(seg)]
+    me = bpy.data.meshes.new('limp'); me.from_pydata(vs, [], fs); me.materials.append(m); o = bpy.data.objects.new('limp', me); bpy.context.collection.objects.link(o)
+    for f in me.polygons: f.use_smooth = True
+    return o
+node('hat4', [limp(mat(0xd2202c, 'p', .6)), lathe(X, Y, Z - .015, [(.14, 0), (.19, .0), (.212, .03), (.2, .065), (.15, .075)], WH, 28), ball(X + .262, Y, Z + .165, .052, .052, .052, WH, 16, 12)], (0, -.3, .58))
 if len(sys.argv) > 1: sys.exit()
 r = {n: {'pivot': [p[0], p[2], -p[1]], 'parts': export(o, p)} for n, (o, p) in N.items()}
 open(os.path.join(OUT, 'cat.js'), 'w').write('// Blender ile üretildi: blender/cat.py\nexport default ' + json.dumps(r, separators=(',', ':')) + ';\n'); print({n: sum(q['n'] for q in v['parts'].values()) for n, v in r.items()})
