@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bir Milyar Tabak taşındı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;background:#173f8a;color:#fff;font:600 20px system-ui,sans-serif;padding:24px}h1{margin:0;font-size:34px}a{color:#ffd54a}</style>
+</head>
+<body>
+<h1>Bir Milyar Tabak taşındı</h1>
+<div>Kaydınla birlikte yeni adrese geçiyorsun. <a id="a" href="https://billionplates.github.io/">Açılmazsa dokun</a></div>
+<script type="module">
+import { loadLocal, encode } from './save.js';
+const s = loadLocal(), a = document.getElementById('a'); if (s.hand || s.n) a.href += '#k=' + encode(s); location.replace(a.href);
+</script>
+</body>
+</html>
