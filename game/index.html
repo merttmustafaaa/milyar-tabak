@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Bir Milyar Tabak</title>
+<script>
+// Dil: ?lang= ya da kayıtlı tercih; yoksa cihazın dili Türkçeyse ya da saati Türkiye'ye ayarlıysa Türkçe, değilse İngilizce
+(function () { var h = document.documentElement, q = /[?&]lang=(tr|en)/.exec(location.search), l = q && q[1]; try { l = l || localStorage.getItem('bir-milyar-tabak-dil'); } catch (e) { } if (l != 'tr' && l != 'en') { l = 'en'; try { if (/^tr/i.test(navigator.language) || /Istanbul|Turkey/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) l = 'tr'; } catch (e) { l = 'tr'; } } h.lang = l; if (l == 'en') document.title = 'One Billion Plates'; })();
+</script>
 <meta name="claude:search" content="Bir Milyar Tabak: tarayıcıda oynanan 3D bulaşık yıkama ve otomasyon oyunu. Tabağı parmağınla ovala, para kazan, çırak, bulaşık makinesi, robot kol ve drone alıp fabrikayı büyüt, tabak dağını bitir. Idle, incremental, clicker game, dish washing.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#173f8a">
@@ -16,21 +20,29 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="load"><div class="pl"></div><h1>Bir Milyar Tabak</h1><p id="loadT">Tabaklar yığılıyor…</p></div>
+<div id="load"><div class="pl"></div><h1 data-en="One Billion Plates">Bir Milyar Tabak</h1><p id="loadT" data-en="Stacking the plates…">Tabaklar yığılıyor…</p></div>
 <div id="top">
-  <div id="cnt"><strong id="left">1.000.000.000</strong><span id="leftL">kirli tabak kaldı</span><div id="prog"><i></i></div></div>
-  <div id="wal"><b id="money">₺0</b><span id="rate">0 tabak/sn</span></div>
+  <div id="cnt"><strong id="left">1.000.000.000</strong><span id="leftL" data-en="dirty plates left">kirli tabak kaldı</span><div id="prog"><i></i></div></div>
+  <div id="wal"><b id="money"></b><span id="rate"></span></div>
   <div id="boost" hidden><div><b id="evN"></b><span id="evT"></span></div><i><u id="evP"></u></i></div>
 </div>
-<div id="side"><button id="bView" aria-label="Salona bak"></button><button id="bSnd" aria-label="Ses ayarı" aria-expanded="false"></button><button id="bMenu" aria-label="Menü"></button><button id="bRaf" aria-label="Tabak koleksiyonu"><i id="rafN"></i></button></div>
-<div id="volBox" hidden><button id="bMute"></button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><b id="volN"></b></div>
+<div id="side"><button id="bView" aria-label="Salona bak" data-en-label="Look at the hall"></button><button id="bSnd" aria-label="Ses ayarı" data-en-label="Sound" aria-expanded="false"></button><button id="bMenu" aria-label="Menü" data-en-label="Menu"></button><button id="bRaf" aria-label="Tabak koleksiyonu" data-en-label="Plate collection"><i id="rafN"></i></button></div>
+<div id="volBox" hidden><button id="bMute"></button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi" data-en-label="Volume"><b id="volN"></b></div>
 <div id="tip"></div><div id="toast" aria-live="polite"></div><div id="fx"></div>
 <section id="shop">
-  <nav><button data-t="m" aria-pressed="true">Makineler</button><button data-t="u" aria-pressed="false">Yükselt<i id="upN"></i></button><button id="bBuy">×1</button></nav>
+  <nav><button data-t="m" aria-pressed="true" data-en="Machines">Makineler</button><button data-t="u" aria-pressed="false"><span data-en="Upgrades">Yükselt</span><i id="upN"></i></button><button id="bBuy">×1</button></nav>
   <div id="list"></div>
 </section>
 <div id="found" hidden aria-live="polite"><img alt=""><div><small></small><b></b><span></span></div></div>
+<main id="menu" hidden>
+  <div id="mnL" role="group" aria-label="Dil / Language"><button data-l="tr" lang="tr">Türkçe</button><button data-l="en" lang="en">English</button></div>
+  <div id="mnH"><img id="mnP" alt=""><h1 data-en="One Billion Plates">Bir Milyar Tabak</h1><p id="mnS"></p></div>
+  <div id="mnB"><button id="mnGo"></button><div><button id="mnNews" data-en="What’s new">Yenilikler</button><button id="mnSave" data-en="Saves">Kayıtlar</button></div><small id="mnV"></small></div>
+</main>
 <div id="modal" hidden><div class="card"><h2 id="mT"></h2><div id="mB"></div><div class="btns" id="mA"></div></div></div>
+<script>
+if (document.documentElement.lang == 'en') document.querySelectorAll('[data-en],[data-en-label]').forEach(function (e) { var d = e.dataset; if (d.en) e.textContent = d.en; if (d.enLabel) e.setAttribute('aria-label', d.enLabel); });
+</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

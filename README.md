@@ -8,6 +8,10 @@ Tarayıcıda oynanan 3D bulaşık yıkama ve otomasyon oyunu. Tabağı ovala, pa
 - `blender/models.py` makine ve tabak modellerini, `blender/hall.py` depoyu ve pişmiş ışığı üretir (`pip install bpy pillow numpy`). Zemin yeniden pişerse ardından `blender/patch_floor.py` çalıştırılır.
 - `sim.mjs` ekonomi denge testi, `shot.js` Playwright ekran testi.
 
+## Dil ve yenilikler
+- Metinler kodda `_('Türkçe', 'English')` diye yan yana durur, veri metinlerinin İngilizcesi `game/lang.js` içindedir. Yeni yazı eklerken ikisi de yazılır.
+- Her güncellemede `game/news.js` başına yeni sürüm eklenir (oyuncu ilk girişte görür), `tanitim/README.md` listesi de güncellenir.
+
 ## Yayın
 Commit sonrası `./deploy.sh`: `game/` klasörünü sürüm damgasıyla `billionplates/billionplates.github.io` deposuna yollar, `tanitim/` içindeki README ve kapağı da ekler. `ESKI=1 ./deploy.sh` eski adresteki yönlendirme sayfasını yeniler.
 

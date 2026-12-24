@@ -8,7 +8,7 @@
 
 [![Boğaz lokantasında tabak yıkarken](kapak.jpg)](https://billionplates.github.io)
 
-*A free 3D browser game about washing one billion dirty plates. Scrub by hand, hire apprentices, build machines and flatten the mountain. The game is in Turkish.*
+*A free 3D browser game about washing one billion dirty plates. Scrub by hand, hire apprentices, build machines and flatten the mountain. Playable in English and Turkish.*
 
 ## Nasıl oynanır?
 
@@ -30,25 +30,33 @@ Oyunu kapatsan da makineler 8 saate kadar yarı hızda çalışır.
 - **28 tabak deseni.** Kirin altından çıkar: sıradan, nadir, efsane. Bulduklarını salonun duvarına asarsın.
 - **Sürpriz olaylar.** Köpük partisi, tabak yağmuru, altın eller, pazar indirimi, düğün siparişi.
 - **Bir kedi.** Gezer, uyur, tezgâha çıkar. Seversen bahşiş getirir.
+- **Türkçe ve İngilizce.** Oyun cihazının diline göre açılır, menüden değiştirebilirsin.
 - **Kaldığın yerden devam.** Oyun kendiliğinden kaydeder. Google ile girersen kaydın her cihazda seninle gelir.
 
 ## Güncellemeler
 
-### 24 Aralık 2026: Yılbaşı 🎄
+### 1.4 · 24 Aralık 2026: Ana menü ve İngilizce
+- Oyun artık bir ana menüyle açılıyor
+- İngilizce dil seçeneği
+- Her güncellemede neyin değiştiğini oyunun içinde gösteren Yenilikler ekranı
+
+### 1.3 · 24 Aralık 2026: Yılbaşı 🎄
 - Çam ağacı, kar, renkli ışıklar ve Noel şapkalı kedi
 - 7 Ocak'a kadar çıkan dört özel tabak
 - Yılbaşı sofrası: saat on ikiyi vurmadan tabakları yetiştir
 - Yılbaşı gecesi tam 00.00'da havai fişek ve hediye
 - Yeni adres: billionplates.github.io
 
-### 23 Aralık 2026: Yeni mekânlar ve koleksiyon
+### 1.2 · 23 Aralık 2026: Yeni mekânlar ve koleksiyon
 - Boğaz lokantası, Saray mutfağı ve Uzay istasyonu
 - Tabak koleksiyonu ve salonun kedisi
+
+### 1.1 · 23 Aralık 2026: Yeni olaylar
 - Yeni olaylar: tabak yağmuru, altın eller, pazar indirimi, düğün siparişi
 - Ses ayarı ve bilgisayar kısayolları
 - Bazı telefonlarda görülen donma giderildi
 
-### 23 Aralık 2026: İlk sürüm
+### 1.0 · 23 Aralık 2026: İlk sürüm
 - Eski depo, yedi makine, yükseltmeler
 - Otomatik kayıt ve Google ile bulut kaydı
 
