@@ -46,8 +46,10 @@ export const unlocked = s => Math.min(PLACES.length - 1, s.star + (s.done ? 1 : 
 export const costK = s => s.star < 4 ? [1, 3, 8, 20][s.star] : 20 * 2.2 ** (s.star - 3); // her taşınmada makineler pahalanır, ustalık bunu dengeler
 export const found = s => s.pl.reduce((a, n) => a + (n > 0), 0);
 export const setDone = (s, v) => s.pl.slice(v * 6, v * 6 + 6).every(n => n > 0);
-export const colMul = s => (1 + .03 * found(s)) * 1.25 ** [0, 1, 2, 3].filter(v => setDone(s, v)).length;
-export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0, era: 0, loc: 0, star: 0, pl: Array(24).fill(0), cs: 0 });
+export const colMul = s => (1 + .03 * found(s)) * 1.25 ** [0, 1, 2, 3, 4].filter(v => setDone(s, v)).length;
+// Yılbaşı: 20 Aralık - 7 Ocak. Dört özel tabak (24-27) yalnız bu günlerde çıkar.
+export const season = (d = new Date()) => d.getMonth() == 11 && d.getDate() >= 20 || d.getMonth() == 0 && d.getDate() <= 7;
+export const fresh = () => ({ n: 0, m: 0, own: {}, up: {}, fact: 0, t: 0, hand: 0, gold: 0, at: Date.now(), done: 0, era: 0, loc: 0, star: 0, pl: Array(28).fill(0), cs: 0 });
 export const mul = (s, k) => UPGRADES.reduce((a, u) => u.k == k && s.up[u.id] ? a * u.v : a, 1);
 export const pct = s => UPGRADES.reduce((a, u) => u.k == 'pct' && s.up[u.id] ? a + u.v : a, 0);
 export const stepMul = n => 2 ** STEPS.filter(x => n >= x).length;

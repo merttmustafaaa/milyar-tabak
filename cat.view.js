@@ -1,17 +1,17 @@
 // Salonun kedisi: gezer, oturur, uyur, tezgâha çıkar. Dokununca mırlar.
-import { Group, Mesh, Vector3 as V3 } from './three.min.js?v=721250a3';
-import CAT from './cat.js?v=721250a3';
+import { Group, Mesh, Vector3 as V3 } from './three.min.js?v=296af882';
+import CAT from './cat.js?v=296af882';
 const P = Math.PI, HIP = new V3(0, .3, -.24), rnd = (a, b) => a + Math.random() * (b - a), ease = (a, b, k) => a + (b - a) * k;
-const SPOTS = [[0, -3.3], [-5, -3.3], [5, -3.3], [-2.6, -3.4], [2.6, -3.4], [-6, -9.9], [6, -9.9], [-2, -9.9], [2.5, -9.9]], DESK = new V3(-1.52, 1.54, -.7);
+const SPOTS = [[0, -3.3], [-5, -3.3], [5, -3.3], [-2.6, -3.4], [2.6, -3.4], [-6, -9.9], [6, -9.9], [-2, -9.9], [2.5, -9.9]], XSPOTS = [...SPOTS.slice(0, 5), [0, -8.1], [0, -8.1]], DESK = new V3(-1.52, 1.54, -.7);
 export class Cat {
   constructor(geo, mats) {
     const g = this.g = new Group(), n = this.n = {}; for (const k in CAT) { const o = n[k] = new Group(); for (const q in CAT[k].parts) o.add(new Mesh(geo(CAT[k].parts[q]), mats[q])); o.pv = new V3(...CAT[k].pivot); g.add(o); } g.scale.setScalar(1.25); g.position.set(-5, 0, -3.3);
-    this.s = 'sit'; this.t = 4; this.a = 0; this.sit = 1; this.nap = 0; this.path = []; this.w = 0; this.love = 0; this.desk = false; this.hat(0);
+    this.s = 'sit'; this.t = 4; this.a = 0; this.sit = 1; this.nap = 0; this.path = []; this.w = 0; this.love = 0; this.desk = false; this.yil = false; this.hat(0);
   }
-  hat(v) { for (const i of [1, 2, 3]) this.n['hat' + i].visible = i == v; }
+  hat(v) { this.v = v; for (const i of [1, 2, 3, 4]) this.n['hat' + i].visible = i == 4 ? this.yil : i == v && (!this.yil || v == 3); } // yılbaşında Noel şapkası; uzayda kaskın tepesinde
   go(x, z) { const p = this.g.position; this.path = Math.abs(p.z - z) > 3 ? [[0, p.z], [0, z], [x, z]] : [[x, z]]; this.s = 'walk'; }
   next(home) { // sıradaki iş; home: oyuncu lavaboda mı
-    if (this.desk) { this.s = 'down'; this.t = 0; return; } if (home && Math.random() < .6) { this.go(-1.52, -2.7); this.up = true; return; } const [x, z] = SPOTS[Math.random() * SPOTS.length | 0]; this.go(x, z);
+    if (this.desk) { this.s = 'down'; this.t = 0; return; } if (home && Math.random() < .6) { this.go(-1.52, -2.7); this.up = true; return; } const L = this.yil ? XSPOTS : SPOTS, [x, z] = L[Math.random() * L.length | 0]; this.go(x, z);
   }
   pet() { this.love = 2.2; if (this.s == 'nap') { this.s = 'sit'; this.t = 6; } if (this.s == 'walk') { this.s = 'sit'; this.t = 4; this.path = []; this.up = false; } this.t = Math.max(this.t, 3); }
   step(dt, t, home) {
@@ -27,7 +27,7 @@ export class Cat {
     const at = q => { const y = q.y - HIP.y, z = q.z - HIP.z; return [q.x, HIP.y + dy + y * c - z * s, HIP.z + y * s + z * c]; };
     const b = n.body; b.rotation.x = r; { const [x, y, z] = at(new V3(0, 0, 0)); b.position.set(x, y, z); } b.scale.set(1 + br, 1 + br, 1); 
     for (const k of ['fl', 'fr', 'bl', 'br']) { const o = n[k], f = k[0] == 'f', [x, y, z] = at(o.pv); const w = Math.sin(this.w + (k == 'fl' || k == 'br' ? 0 : P)) * .55 * mv; o.position.set(x, f ? y : ease(y, .24, S), f ? z : z + .1 * S); o.rotation.x = w + (air ? (f ? -.9 : .9) : 0) - (f ? 0 : 1.15 * S) - (f ? -1 : 1) * -1.3 * N * (f ? 1 : -1); o.scale.y = f ? ease(1, Math.max(.4, y / .38), S) : 1; }
-    const h = n.head, [hx, hy, hz] = at(h.pv), lk = this.love ? Math.sin(t * 5) * .12 : Math.sin(t * .5) * .35 * (1 - N); h.position.set(hx, hy - .1 * N, hz + .02 * S); h.rotation.set(.32 * N - (this.love ? .22 : 0) + Math.sin(t * .7) * .05, lk, (this.love ? .22 : .05) * Math.sin(t * .9) + .25 * N); for (const i of [1, 2, 3]) { const o = n['hat' + i]; o.position.copy(h.position); o.rotation.copy(h.rotation); }
+    const h = n.head, [hx, hy, hz] = at(h.pv), lk = this.love ? Math.sin(t * 5) * .12 : Math.sin(t * .5) * .35 * (1 - N); h.position.set(hx, hy - .1 * N, hz + .02 * S); h.rotation.set(.32 * N - (this.love ? .22 : 0) + Math.sin(t * .7) * .05, lk, (this.love ? .22 : .05) * Math.sin(t * .9) + .25 * N); for (const i of [1, 2, 3, 4]) { const o = n['hat' + i]; o.position.copy(h.position); o.rotation.copy(h.rotation); if (i == 4 && this.v == 3) o.translateY(.17); }
     const q = n.tail, [tx, ty, tz] = at(q.pv); q.position.set(tx, ty, tz); q.rotation.set(-.9 * S - .8 * N, 1.2 * N, Math.sin(t * (mv ? 4 : 1.7)) * .35);
   }
 }

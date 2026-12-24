@@ -1,6 +1,6 @@
 // Kayıt: cihaz (iki kopya), taşınabilir kod ve isteğe bağlı bulut
-import { MACHINES, UPGRADES, fresh } from './eco.js?v=721250a3';
-import { FIREBASE } from './cloud-config.js?v=721250a3';
+import { MACHINES, UPGRADES, fresh } from './eco.js?v=296af882';
+import { FIREBASE } from './cloud-config.js?v=296af882';
 const KEY = 'bir-milyar-tabak-v1', BAK = KEY + '-yedek', PRE = 'TABAK1.';
 const num = (x, d = 0) => typeof x == 'number' && isFinite(x) && x >= 0 ? x : d;
 // dışarıdan gelen her kayıt buradan geçer: yalnız bilinen alanlar, yalnız sayılar
@@ -15,10 +15,10 @@ export const persist = () => { try { navigator.storage && navigator.storage.pers
 
 // ---- bulut (Firebase). cloud-config.js boşsa hiç yüklenmez ----
 export const cloud = { on: !!FIREBASE, user: null, state: '', last: 0, err: '' }; let F, auth, db;
-export async function startCloud(onUser) { if (!cloud.on) return; F = await import('./firebase.min.js?v=721250a3'); const { emu, ...cfg } = FIREBASE, app = F.initializeApp(cfg); auth = F.getAuth(app); db = F.getFirestore(app); if (emu) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); cloud.test = t => F.signInWithCredential(auth, F.GoogleAuthProvider.credential(t)); } F.onAuthStateChanged(auth, u => { cloud.user = u; onUser(u); }); }
+export async function startCloud(onUser) { if (!cloud.on) return; F = await import('./firebase.min.js?v=296af882'); const { emu, ...cfg } = FIREBASE, app = F.initializeApp(cfg); auth = F.getAuth(app); db = F.getFirestore(app); if (emu) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); cloud.test = t => F.signInWithCredential(auth, F.GoogleAuthProvider.credential(t)); } F.onAuthStateChanged(auth, u => { cloud.user = u; onUser(u); }); }
 export const login = () => F.signInWithPopup(auth, new F.GoogleAuthProvider()); // tıklama içinden, beklemeden çağrılmalı
 export const logout = () => F.signOut(auth);
 const ref = () => F.doc(db, 'saves', cloud.user.uid);
 // Buluttaki ileriyse onu döndürür, değilse eldekini yazar. Koleksiyon iki tarafın birleşimidir (cs: koleksiyonun sıfırlandığı an). Tek işlemde olduğu için iki cihaz birbirini ezmez.
-export async function sync(s) { if (!cloud.user) return null; const r = ref(), mine = { ...s }; cloud.state = 'busy'; try { const got = await F.runTransaction(db, async t => { const q = await t.get(r); if (q.exists()) { const o = decode(q.data().d); if (o && o.cs == mine.cs) { const u = o.pl.map((n, i) => Math.max(n, mine.pl[i])); o.pl = u; mine.pl = u; } if (o && ahead(o, mine)) return o; } t.set(r, { d: encode(mine), at: F.serverTimestamp() }); return null; }); if (!got) s.pl = s.pl.map((n, i) => Math.max(n, mine.pl[i])); cloud.state = 'ok'; cloud.err = ''; cloud.last = Date.now(); return got; } catch (e) { cloud.state = 'err'; cloud.err = String(e.code || e.message || '').replace('firestore/', '').slice(0, 60); console.warn('bulut kaydı', e.code || e.message); return null; } }
+export async function sync(s) { if (!cloud.user) return null; const r = ref(), mine = { ...s }; cloud.state = 'busy'; try { const got = await F.runTransaction(db, async t => { const q = await t.get(r); if (q.exists()) { const o = decode(q.data().d); let more = false; if (o && o.cs == mine.cs) { const u = o.pl.map((n, i) => Math.max(n, mine.pl[i] || 0)); more = u.some((n, i) => n > o.pl[i]); o.pl = u; mine.pl = u; } if (o && ahead(o, mine)) { if (more) t.set(r, { d: encode(o), at: F.serverTimestamp() }); return o; } } t.set(r, { d: encode(mine), at: F.serverTimestamp() }); return null; }); if (!got) s.pl = s.pl.map((n, i) => Math.max(n, mine.pl[i])); cloud.state = 'ok'; cloud.err = ''; cloud.last = Date.now(); return got; } catch (e) { cloud.state = 'err'; cloud.err = String(e.code || e.message || '').replace('firestore/', '').slice(0, 60); console.warn('bulut kaydı', e.code || e.message); return null; } }
 export const wipe = () => F.deleteDoc(ref());
