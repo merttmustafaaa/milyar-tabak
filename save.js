@@ -1,6 +1,6 @@
 // Kayıt: cihaz (iki kopya), taşınabilir kod ve isteğe bağlı bulut
-import { MACHINES, UPGRADES, fresh } from './eco.js?v=296af882';
-import { FIREBASE } from './cloud-config.js?v=296af882';
+import { MACHINES, UPGRADES, fresh } from './eco.js?v=94ce7ce7';
+import { FIREBASE } from './cloud-config.js?v=94ce7ce7';
 const KEY = 'bir-milyar-tabak-v1', BAK = KEY + '-yedek', PRE = 'TABAK1.';
 const num = (x, d = 0) => typeof x == 'number' && isFinite(x) && x >= 0 ? x : d;
 // dışarıdan gelen her kayıt buradan geçer: yalnız bilinen alanlar, yalnız sayılar
@@ -15,7 +15,7 @@ export const persist = () => { try { navigator.storage && navigator.storage.pers
 
 // ---- bulut (Firebase). cloud-config.js boşsa hiç yüklenmez ----
 export const cloud = { on: !!FIREBASE, user: null, state: '', last: 0, err: '' }; let F, auth, db;
-export async function startCloud(onUser) { if (!cloud.on) return; F = await import('./firebase.min.js?v=296af882'); const { emu, ...cfg } = FIREBASE, app = F.initializeApp(cfg); auth = F.getAuth(app); db = F.getFirestore(app); if (emu) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); cloud.test = t => F.signInWithCredential(auth, F.GoogleAuthProvider.credential(t)); } F.onAuthStateChanged(auth, u => { cloud.user = u; onUser(u); }); }
+export async function startCloud(onUser) { if (!cloud.on) return; F = await import('./firebase.min.js?v=94ce7ce7'); const { emu, ...cfg } = FIREBASE, app = F.initializeApp(cfg); auth = F.getAuth(app); db = F.getFirestore(app); if (emu) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); cloud.test = t => F.signInWithCredential(auth, F.GoogleAuthProvider.credential(t)); } F.onAuthStateChanged(auth, u => { cloud.user = u; onUser(u); }); }
 export const login = () => F.signInWithPopup(auth, new F.GoogleAuthProvider()); // tıklama içinden, beklemeden çağrılmalı
 export const logout = () => F.signOut(auth);
 const ref = () => F.doc(db, 'saves', cloud.user.uid);
