@@ -1,6 +1,6 @@
 # Bir Milyar Tabak
 
-**Oyna:** https://merttmustafaaa.github.io/milyar-tabak/
+**Oyna:** https://billionplates.github.io/
 
 Tarayıcıda oynanan 3D bulaşık yıkama ve otomasyon oyunu. Tabağı ovala, para kazan, makine al, bir milyarlık tabak dağını bitir.
 
@@ -9,7 +9,7 @@ Tarayıcıda oynanan 3D bulaşık yıkama ve otomasyon oyunu. Tabağı ovala, pa
 - `sim.mjs` ekonomi denge testi, `shot.js` Playwright ekran testi.
 
 ## Yayın
-Commit sonrası `./deploy.sh`: `game/` klasörünü sürüm damgasıyla `gh-pages` dalına yollar.
+Commit sonrası `./deploy.sh`: `game/` klasörünü sürüm damgasıyla `billionplates/billionplates.github.io` deposuna yollar, `tanitim/` içindeki README ve kapağı da ekler. `ESKI=1 ./deploy.sh` eski adresteki yönlendirme sayfasını yeniler.
 
 ## Kayıt
 - Oyun cihazda kendiliğinden kaydolur, menüdeki Kayıtlar ekranından kodla başka cihaza taşınır.
