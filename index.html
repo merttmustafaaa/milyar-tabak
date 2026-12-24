@@ -10,8 +10,9 @@
 <body>
 <h1>Bir Milyar Tabak taşındı</h1>
 <div>Kaydınla birlikte yeni adrese geçiyorsun. <a id="a" href="https://billionplates.github.io/">Açılmazsa dokun</a></div>
+<div lang="en">We’ve moved. Taking you and your save to the new address.</div>
 <script type="module">
-import { loadLocal, encode } from './save.js?v=94ce7ce7';
+import { loadLocal, encode } from './save.js?v=f4645f3f';
 const s = loadLocal(), a = document.getElementById('a'); if (s.hand || s.n) a.href += '#k=' + encode(s); location.replace(a.href);
 </script>
 </body>
